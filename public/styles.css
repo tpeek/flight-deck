@@ -148,6 +148,7 @@ main {
 
 header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   padding: 16px 3%;
   font-size: 14px;
@@ -396,6 +397,25 @@ dialog textarea {
 
   header {
     padding: 10px 2%;
+    justify-content: flex-end;
+  }
+
+  #model {
+    max-width: calc(100% - 46px);
+    flex: 1 1 110px;
+  }
+
+  #new {
+    padding: 8px;
+    font-size: 13px;
+    gap: 3px;
+    max-width: 100%;
+  }
+
+  #export,
+  #delete {
+    order: 1;
+    padding: 5px;
   }
 
   header button#menu {

@@ -17,7 +17,7 @@ test('switch modes and restore a local conversation', async ({ page }) => {
   await expect(page.locator('#thread')).toContainText('weakest assumption')
   await page.reload()
   await expect(page.locator('#thread')).toContainText('time travel')
-  await page.locator('#new').click()
+  await page.locator('header #new').click()
   await page.locator('#search').fill('time')
   await page.locator('nav button').click()
   await expect(page.locator('#thread')).toContainText('weakest assumption')

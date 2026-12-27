@@ -1,0 +1,31 @@
+FLIGHT DECK
+A local notebook for brainstorming, critique and feasibility checks.
+
+First run
+1. Extract the entire ZIP. Install Node.js 22.22.2 or a newer LTS
+   release from https://nodejs.org and Ollama from https://ollama.com.
+2. Open Ollama. In Terminal or PowerShell, download a local chat model,
+   for example with the command below. You need internet for this step.
+
+   ollama pull gemma3:1b
+
+3. Open a terminal in the extracted Flight Deck folder and run
+
+   node tools/serve.js
+
+4. Visit http://127.0.0.1:48312 in your browser. Keep the terminal open.
+   No npm install, account or API key is needed. Press Ctrl+C to stop.
+
+On a Mac you can also double-click Launch Flight Deck.command. If macOS
+blocks the downloaded launcher, use steps 3 and 4 after reviewing the files.
+
+Next time
+Start Ollama, repeat steps 3 and 4 and use the same browser profile.
+After adding models, use Settings > Refresh models. Flight Deck expects
+Ollama on this computer at 127.0.0.1 port 11434. You can work offline
+after installation. Do not expose either service to the network.
+
+Conversations are saved unencrypted in local browser storage. Use one
+tab at a time. Export important chats as Markdown before clearing site
+data or switching profiles. The model receives up to the last 16 messages.
+Answers can be incorrect. Check important claims independently.
