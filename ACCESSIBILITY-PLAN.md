@@ -29,3 +29,7 @@ Shared tests discover HTML pages, run axe including its WCAG 2.2 target-size rul
 toggle native disclosures, and check reflow with forced colors and 200% root text.
 The keyboard smoke test checks the first focusable control for a visible indicator.
 Manually verify the full tab order, touch spacing, reading order and actual zoom.
+
+### Desktop preview · December 26, 2026
+
+On the Phase 1 build, checked the macOS accessibility tree for the editor label, selected mode, send control, local connection and storage status. Submitted a test message, changed modes, pressed Tab and recovered a draft after a forced quit. The accessibility tree exposed the recovered text and correct selection. Browser automation covered 320px and 1280px widths, settings, keyboard focus, forced colors and enlarged text. Still needed before distribution: a full keyboard and VoiceOver walkthrough of chat, the transfer dialog and file pickers on macOS.

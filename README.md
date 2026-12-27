@@ -2,11 +2,31 @@
 
 Explore and evaluate ideas offline with Ollama.
 
-Flight Deck currently runs as a local web app. Use Brainstorm, Critical evaluation and Feasibility with installed Ollama models. Conversations stay in the browser profile. Export important threads before clearing site data.
+Flight Deck runs on macOS with Tauri or in a browser with a local Node.js server. Use Brainstorm, Critical evaluation and Feasibility with installed Ollama models. The desktop app saves to local SQLite. Browser conversations stay in that browser profile. Export important threads before clearing site data.
 
 [Start the web app](START-HERE.txt) · [Desktop and offline library roadmap](ROADMAP.md)
 
-The macOS desktop companion and offline Wikipedia search are planned. No models, personal chats or reference archives are bundled.
+Offline Wikipedia search is planned. No models, personal chats or reference archives are bundled.
+
+## Desktop preview
+
+The Apple Silicon build targets macOS 14 or newer. Once installed, it needs Ollama and a downloaded local chat model. The app uses no Node server, external API or hosted assets. The current disk image is ad hoc signed for local testing. It does not have a Developer ID signature or Apple notarization.
+
+To transfer history, refresh the web app in the original browser profile. In Settings choose Export conversations. Open Settings in Flight Deck on Mac, choose the JSON file, review the counts and confirm import. Compare the verified message count. Existing IDs are skipped, including conflicts. Your browser copy stays intact. This transfers conversations and attached drafts. Personal settings and a blank new-chat draft stay on the original device. Use the header Export button for a single Markdown transcript.
+
+The SQLite file lives at `~/Library/Application Support/com.tpeek.flightdeck/flight-deck.sqlite`. Quit before copying it. Local storage and exported files are unencrypted.
+
+### Build locally on Mac
+
+Install Apple's command line tools, current stable Rust and Node.js for the build. From the project root run
+
+```sh
+cargo test --manifest-path src-tauri/Cargo.toml --locked --features custom-protocol
+npx --yes @tauri-apps/cli@2.13.1 build --bundles app --ci
+bash tools/package-mac.sh
+```
+
+Find the app in `src-tauri/target/release/bundle/macos` and disk image one directory up. The packaging script creates a local test image only.
 
 ## Development
 

@@ -1,3 +1,5 @@
+import { desktop, invoke, loadWorkspace, saveWorkspace, download, reply } from './platform.js'
+import { messageCount, preview } from './library.js'
 const $ = (s) => document.querySelector(s)
 const modes = [
   [
@@ -27,22 +29,47 @@ const input = $('#prompt'),
   notice = $('#notice'),
   thread = $('#thread'),
   range = $('input[type=range]')
-const data = JSON.parse(localStorage.flightDeck || 'null') || {
-  chats: [],
-  temps: modes.map((m) => m[2]),
+const footer = $('footer')
+const savedLabel = desktop ? 'Saved locally on this Mac' : 'Saved automatically in this browser'
+let data
+try {
+  data = await loadWorkspace()
+} catch {
+  notice.textContent = 'Cannot read conversation storage. Restart Flight Deck before editing.'
+  footer.textContent = 'Storage unavailable'
+  $('#send').disabled = true
+  throw Error('Storage unavailable')
 }
-let chat = data.chats[0] || fresh(),
-  controller
+data ??= { chats: [], temps: modes.map((m) => m[2]) }
 function fresh() {
   return { messages: [], mode: 0 }
 }
+let chat =
+    data.chats.find((c) => c.id === data.active && c.id != null) ||
+    data.newChat ||
+    data.chats[0] ||
+    fresh(),
+  controller
+input.value = chat.draft || ''
+footer.textContent = savedLabel
+let queue = Promise.resolve()
 function save() {
-  try {
-    localStorage.flightDeck = JSON.stringify(data)
-  } catch {
-    notice.textContent = 'Storage full. Export your conversation before leaving.'
-    $('footer').textContent = 'Changes unsaved'
-  }
+  data.active = chat.id
+  data.newChat = chat.messages.length ? undefined : chat
+  const body = JSON.stringify(data)
+  footer.textContent = 'Saving…'
+  const task = queue.then(() => saveWorkspace(body))
+  queue = task.catch(() => {})
+  task.then(
+    () => {
+      if (queue === next) footer.textContent = savedLabel
+    },
+    () => {
+      footer.textContent = 'Changes unsaved. Export your conversations before leaving.'
+    },
+  )
+  const next = queue
+  return task
 }
 function button(parent, label, click) {
   const b = document.createElement('button')
@@ -70,6 +97,7 @@ function openChat(c) {
   $('#rail').classList.remove('open')
   notice.textContent = ''
   render()
+  save()
   input.focus()
 }
 function render() {
@@ -110,23 +138,52 @@ function render() {
   $('#send').ariaLabel = controller ? 'Stop generation' : 'Send message'
   thread.scrollTop = thread.scrollHeight
 }
+let connection
 async function refresh() {
   let names
   try {
-    names = await (await fetch('/models')).json()
-  } catch {
-    names = null
+    names = desktop ? await invoke('models') : await (await fetch('/models')).json()
+    connection = names ? 'empty' : 'stopped'
+  } catch (err) {
+    connection = err === 'missing' ? 'missing' : 'stopped'
   }
   model.replaceChildren()
   for (const name of names || []) model.add(new Option(name, name))
   if (names?.length)
     model.value = [data.model, 'gemma3:1b', names[0]].find((n) => names.includes(n))
-  else model.add(new Option('Retry in Settings', ''))
+  else model.add(new Option('No model', ''))
+  $('#connection').hidden = !!names?.length
   $('#status').textContent = names?.length
     ? '●　Ollama connected'
     : names
       ? 'No local models'
       : 'Ollama unavailable'
+  $('#help').textContent = names
+    ? 'No local chat models. Download a model in Ollama, for example gemma3:1b, then retry.'
+    : connection === 'missing'
+      ? 'Install Ollama for Mac, open it, then retry.'
+      : 'Start Ollama on this computer, then retry.'
+  $('#launch').hidden = !desktop
+  $('#launch').textContent =
+    connection === 'missing' ? 'Download Ollama' : names ? 'Open Ollama' : 'Start Ollama'
+  return !!names?.length
+}
+$('#retry').onclick = refresh
+$('#launch').onclick = async () => {
+  const install = connection === 'missing'
+  try {
+    $('#launch').disabled = true
+    await invoke('launch', { install })
+    if (!install)
+      for (let i = 0; i < 10; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 600))
+        if ((await refresh()) || connection === 'empty') break
+      }
+  } catch {
+    $('#help').textContent = 'Open Ollama manually, then retry.'
+  } finally {
+    $('#launch').disabled = false
+  }
 }
 model.onchange = () => {
   data.model = model.value
@@ -143,23 +200,94 @@ $('#new').onclick = () => {
 $('#delete').onclick = () => {
   if (confirm('Delete this conversation permanently?')) {
     data.chats = data.chats.filter((c) => c !== chat)
-    save()
     openChat(data.chats[0] || fresh())
   }
 }
-$('#export').onclick = () => {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(
-    new Blob(
-      [chat.messages.map((m) => '## ' + (m.label || 'You') + '\n\n' + m.content).join('\n\n')],
-      { type: 'text/markdown' },
-    ),
-  )
-  a.download = 'flight-deck-' + chat.id + '.md'
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+$('#export').onclick = async () => {
+  try {
+    await download(
+      'flight-deck-' + chat.id + '.md',
+      chat.messages.map((m) => '## ' + (m.label || 'You') + '\n\n' + m.content).join('\n\n'),
+    )
+  } catch {
+    notice.textContent = 'Could not export. Choose a writable location.'
+  }
+}
+$('#backup').onclick = async () => {
+  try {
+    await download(
+      'flight-deck.json',
+      JSON.stringify({ format: 'flight-deck-1', chats: data.chats }),
+    )
+  } catch {
+    $('#guide').textContent = 'Could not save the file. Try a different location.'
+  }
+}
+$('#transfer').hidden = !desktop
+if (desktop)
+  $('#guide').textContent =
+    'In the browser, choose Settings → Export conversations. Select that JSON file here. Existing chats and browser data stay intact.'
+const file = $('#file'),
+  summary = $('#preview'),
+  apply = $('#import')
+let incoming
+file.onchange = async () => {
+  apply.disabled = true
+  incoming = null
+  summary.textContent = ''
+  const selected = file.files[0]
+  if (!selected) return
+  try {
+    const result = preview(await selected.text(), data.chats)
+    if (selected !== file.files[0]) return
+    incoming = result.chats
+    summary.textContent =
+      incoming.length +
+      ' new conversations · ' +
+      messageCount(incoming) +
+      ' messages · ' +
+      result.duplicates +
+      ' duplicates · ' +
+      result.conflicts +
+      ' conflicting IDs skipped.'
+    apply.disabled = !incoming.length
+  } catch {
+    summary.textContent = 'Invalid file. Select a Flight Deck JSON export.'
+  }
+}
+apply.onclick = async () => {
+  if (!incoming?.length || controller) return
+  file.disabled = apply.disabled = true
+  const before = data.chats
+  const additions = incoming
+  const expected = messageCount(before) + messageCount(additions)
+  try {
+    await queue
+    const merged = [...before, ...additions]
+    const verified = await saveWorkspace(JSON.stringify({ ...data, chats: merged }))
+    if (verified !== expected) throw Error()
+    data.chats = merged
+    historyList()
+    summary.textContent =
+      'Imported ' +
+      additions.length +
+      ' conversations. Verified ' +
+      verified +
+      ' total messages in SQLite.'
+    file.value = ''
+    incoming = null
+  } catch {
+    summary.textContent = 'Could not verify import. Reopen the app before retrying.'
+  } finally {
+    file.disabled = false
+  }
 }
 $('#settings').onclick = $('#tune').onclick = () => {
+  file.value = ''
+  file.disabled = !!controller
+  apply.disabled = true
+  $('#backup').disabled = !!controller
+  summary.textContent = controller ? 'Finish the reply before transferring chats.' : ''
   $('#current').textContent = modes[chat.mode][0]
   range.value = $('#value').textContent = data.temps[chat.mode]
   $('#extra').value = data.extra || ''
@@ -219,37 +347,21 @@ $('#compose').onsubmit = async (e) => {
   controller = new AbortController()
   render()
   try {
-    const res = await fetch('/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({ model: model.value, temperature: data.temps[chat.mode], messages }),
-    })
-    if (!res.ok) throw Error()
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
-    let pending = '',
-      finished = false
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      const lines = (pending + value).split('\n')
-      pending = lines.pop()
-      for (const line of lines) {
-        if (!line) continue
-        const part = JSON.parse(line)
-        if (part.error) throw Error()
-        answer.content += part.message?.content || ''
-        finished = part.done
-      }
-      const follow = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60
-      thread.lastChild.textContent = answer.content || 'Thinking…'
-      if (follow) thread.scrollTop = thread.scrollHeight
-      save()
-    }
-    if (!finished || !answer.content) throw Error()
+    await reply(
+      { model: model.value, temperature: data.temps[chat.mode], messages },
+      controller.signal,
+      (text) => {
+        answer.content += text
+        const follow = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 60
+        thread.lastChild.textContent = answer.content || 'Thinking…'
+        if (follow) thread.scrollTop = thread.scrollHeight
+        save()
+      },
+    )
+    if (!answer.content) throw Error()
   } catch (err) {
     notice.textContent =
-      err.name === 'AbortError'
+      controller.signal.aborted || err.name === 'AbortError'
         ? 'Generation stopped.'
         : 'Reply interrupted. Check Ollama or try a smaller model.'
     if (!answer.content) {

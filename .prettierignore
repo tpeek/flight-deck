@@ -3,3 +3,6 @@ playwright-report
 test-results
 coverage
 .visual
+
+src-tauri/target
+src-tauri/gen

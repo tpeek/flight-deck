@@ -41,6 +41,11 @@
         </div>
       </header>
       <div id="workspace">
+        <div id="connection" hidden>
+          <span role="status" id="help"></span>
+          <button type="button" id="launch">Start Ollama</button>
+          <button type="button" id="retry">Retry</button>
+        </div>
         <section id="welcome">
           <img src="./sky.svg" alt="" />
           <h1>What’s on your mind?</h1>
@@ -67,9 +72,9 @@
       </div>
       <noscript>Enable JavaScript to chat with local Ollama models.</noscript>
     </main>
-    <dialog>
+    <dialog aria-labelledby="settings-title">
       <form method="dialog">
-        <h2>Settings</h2>
+        <h2 id="settings-title">Settings</h2>
         <label
           >Creativity for <b id="current"></b> · <span id="value"></span
           ><input type="range" min="0" max="1" step="0.1"
@@ -85,6 +90,18 @@
           Only installed local models are listed. Start Ollama and refresh if a model is missing.
         </p>
         <button type="button" id="refresh">Refresh models</button>
+        <fieldset>
+          <legend>Conversation transfer</legend>
+          <p id="guide">
+            Export a JSON file for Flight Deck on Mac. It contains private messages and drafts.
+          </p>
+          <button type="button" id="backup">Export conversations</button>
+          <div id="transfer" hidden>
+            <label>Import from browser<input id="file" type="file" accept=".json" /></label>
+            <p id="preview" role="status"></p>
+            <button type="button" id="import" disabled>Import conversations</button>
+          </div>
+        </fieldset>
         <button type="submit">Done</button>
       </form>
     </dialog>
