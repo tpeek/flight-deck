@@ -231,15 +231,15 @@ const file = $('#file'),
   summary = $('#preview'),
   apply = $('#import')
 let incoming
-file.onchange = async () => {
+file.onclick = async () => {
   apply.disabled = true
   incoming = null
   summary.textContent = ''
-  const selected = file.files[0]
-  if (!selected) return
+  file.disabled = true
   try {
-    const result = preview(await selected.text(), data.chats)
-    if (selected !== file.files[0]) return
+    const raw = await invoke('pick_file')
+    if (!raw) return
+    const result = preview(raw, data.chats)
     incoming = result.chats
     summary.textContent =
       incoming.length +
@@ -252,7 +252,9 @@ file.onchange = async () => {
       ' conflicting IDs skipped.'
     apply.disabled = !incoming.length
   } catch {
-    summary.textContent = 'Invalid file. Select a Flight Deck JSON export.'
+    summary.textContent = 'Select a readable Flight Deck JSON export up to 64 MB.'
+  } finally {
+    file.disabled = false
   }
 }
 apply.onclick = async () => {
@@ -274,7 +276,6 @@ apply.onclick = async () => {
       ' conversations. Verified ' +
       verified +
       ' total messages in SQLite.'
-    file.value = ''
     incoming = null
   } catch {
     summary.textContent = 'Could not verify import. Reopen the app before retrying.'
@@ -283,7 +284,6 @@ apply.onclick = async () => {
   }
 }
 $('#settings').onclick = $('#tune').onclick = () => {
-  file.value = ''
   file.disabled = !!controller
   apply.disabled = true
   $('#backup').disabled = !!controller

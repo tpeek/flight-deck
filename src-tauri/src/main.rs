@@ -179,6 +179,23 @@ async fn stream(
     Err("Incomplete reply".into())
 }
 #[tauri::command]
+async fn pick_file() -> Result<Option<String>> {
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .add_filter("Flight Deck archive", &["json"])
+        .pick_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let metadata = std::fs::metadata(file.path()).map_err(|_| "Cannot open file")?;
+    if !metadata.is_file() || metadata.len() > 64 * 1024 * 1024 {
+        return Err("Invalid file or larger than 64 MB".into());
+    }
+    std::fs::read_to_string(file.path())
+        .map(Some)
+        .map_err(|_| "Cannot read archive".into())
+}
+#[tauri::command]
 async fn export_file(markdown: bool, body: String) -> Result<bool> {
     let name = if markdown {
         "Flight Deck.md"
@@ -220,6 +237,7 @@ fn main() {
             launch,
             chat,
             stop,
+            pick_file,
             export_file
         ])
         .run(tauri::generate_context!())

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect } from '@playwright/test'
 test('browser export and desktop import, reload and duplicate preview', async ({ page }) => {
   await page.route('**/models', (r) => r.fulfill({ json: ['gemma3:1b'] }))
@@ -13,24 +14,28 @@ test('browser export and desktop import, reload and duplicate preview', async ({
   const downloading = page.waitForEvent('download')
   await page.locator('#backup').click()
   const path = await (await downloading).path()
-  await page.addInitScript(() => {
-    window.__TAURI__ = {
-      core: {
-        invoke: async (name, args) => {
-          if (name === 'load') return localStorage.mockDB || 'null'
-          if (name === 'save') {
-            localStorage.mockDB = args.body
-            return JSON.parse(args.body).chats.flatMap((c) => c.messages).length
-          }
-          if (name === 'models') return ['gemma3:1b']
+  await page.addInitScript(
+    (archive) => {
+      window.__TAURI__ = {
+        core: {
+          invoke: async (name, args) => {
+            if (name === 'pick_file') return archive
+            if (name === 'load') return localStorage.mockDB || 'null'
+            if (name === 'save') {
+              localStorage.mockDB = args.body
+              return JSON.parse(args.body).chats.flatMap((c) => c.messages).length
+            }
+            if (name === 'models') return ['gemma3:1b']
+          },
         },
-      },
-    }
-  })
+      }
+    },
+    await readFile(path, 'utf8'),
+  )
   await page.reload()
   await page.locator('#prompt').fill('unsubmitted')
   await page.locator('#settings').click()
-  await page.locator('#file').setInputFiles(path)
+  await page.locator('#file').click()
   await expect(page.locator('#preview')).toContainText('1 new')
   await page.locator('#import').click()
   await expect(page.locator('#preview')).toContainText('Verified 1')
@@ -38,7 +43,7 @@ test('browser export and desktop import, reload and duplicate preview', async ({
   await expect(page.locator('#prompt')).toHaveValue('unsubmitted')
   await expect(page.locator('nav')).toContainText('Example')
   await page.locator('#settings').click()
-  await page.locator('#file').setInputFiles(path)
+  await page.locator('#file').click()
   await expect(page.locator('#preview')).toContainText('1 duplicates')
   await expect(page.locator('#import')).toBeDisabled()
 })
