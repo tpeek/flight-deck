@@ -49,3 +49,7 @@ and [roadmap](ROADMAP.md).
 ## Using Flight Deck
 
 Double-click Launch Flight Deck.command on macOS or start Ollama and run npm run dev. Keep the terminal open. Use the same browser profile and address on each visit. Use one tab at a time. Clearing site data removes history. Export important threads as Markdown. Settings apply to future messages. The most recent 16 messages are sent with an 8192-token context request. Long inputs may be truncated by Ollama. Models cannot verify facts online.
+
+## License
+
+Flight Deck is available under the [MIT License](LICENSE). Models and reference materials you download separately have their own licenses.
