@@ -17,7 +17,7 @@ The full conversation stays in browser storage on the web and SQLite on Mac. Onl
 - [x] Detect Ollama, offer to start it and guide installation when missing. Distinguish a stopped service from an empty model library. Keep cloud models out of offline sessions.
 - [x] Store chats, drafts, settings and model history in a local SQLite database. Offer an explicit browser export and desktop import with a preview, duplicate detection and a verified message count. Leave browser data intact.
 - [x] Build an ad hoc signed Apple Silicon test image and verify recovery after a forced quit.
-- [ ] Sign with Developer ID and notarize the disk image for distribution.
+- [ ] [Sign with Developer ID and notarize the disk image](NOTARIZATION.md) for distribution.
 - [ ] Finish the VoiceOver and keyboard review on Mac, including small windows and the native import picker. Repeat the release test with Wi-Fi disconnected.
 
 **Release test** — On a Mac with Ollama and one local model, disconnect Wi-Fi, launch without Node.js, switch modes mid-chat, quit, reopen and export the same thread.

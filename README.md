@@ -73,3 +73,5 @@ Double-click Launch Flight Deck.command on macOS or start Ollama and run npm run
 ## License
 
 Flight Deck is available under the [MIT License](LICENSE). Models and reference materials you download separately have their own licenses.
+
+For signed public releases, follow the [Apple notarization guide](NOTARIZATION.md).

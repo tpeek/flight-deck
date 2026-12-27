@@ -14,7 +14,10 @@
     "test:a11y": "playwright test --project=axe-320 --project=axe-1280",
     "test:visual": "playwright test --config=visual.config.js",
     "check": "npm run lint && npm run coverage && npm run audit && npm run browser",
-    "github:setup": "node tools/github-setup.js"
+    "github:setup": "node tools/github-setup.js",
+    "mac:check": "bash tools/notarize-mac.sh check",
+    "mac:notarize": "bash tools/notarize-mac.sh submit",
+    "mac:finish": "bash tools/notarize-mac.sh finish"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
