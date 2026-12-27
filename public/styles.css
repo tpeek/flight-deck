@@ -215,6 +215,17 @@ dialog form button[type] {
   margin: 15px 0 20px;
 }
 
+#connection button {
+  color: #174e8e;
+  font-weight: 600;
+}
+
+#backup:disabled,
+#import:disabled {
+  background: #eee;
+  color: #58677a;
+}
+
 #modes button {
   text-align: left;
   position: relative;
@@ -444,5 +455,50 @@ dialog textarea {
 
   #prompt {
     height: 70px;
+  }
+}
+
+#connection {
+  background: #e5effa;
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 12px;
+  border: 1px solid #bbc6d2;
+  border-radius: 10px;
+}
+
+legend {
+  font-weight: 600;
+}
+
+#transfer {
+  margin-top: 18px;
+}
+
+#file {
+  max-width: 100%;
+}
+
+#preview {
+  overflow-wrap: anywhere;
+}
+
+@media (height<=620px) {
+  #welcome img {
+    display: none;
+  }
+
+  #welcome h1 {
+    font-size: 28px;
+  }
+
+  #workspace {
+    min-height: auto;
   }
 }

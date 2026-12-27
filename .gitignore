@@ -13,3 +13,5 @@ coverage/
 *.db
 *.gguf
 /local-library/
+src-tauri/target/
+src-tauri/gen/

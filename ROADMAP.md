@@ -1,22 +1,24 @@
 # Flight Deck roadmap
 
-Flight Deck is an offline thinking partner. The next release should let someone open a Mac app on a plane, pick an installed model and resume a conversation without opening a terminal. The following release should let them check an answer against a source they brought along.
+Flight Deck is an offline thinking partner. The desktop preview lets someone open a Mac app on a plane, pick an installed model and resume a conversation without opening a terminal. The following release should let them check an answer against a source they brought along.
 
-## Available today · local web app
+## Available today · shared web and desktop interface
 
 - [x] Stream and stop responses from local Ollama models. Switch models within a thread.
 - [x] Switch between Brainstorm, Critical evaluation and Feasibility. Set creativity per mode and add personal instructions.
 - [x] Save conversations in the browser, search history, delete threads and export Markdown.
 - [x] Start the local server with the Mac launcher or Node.js. Use a responsive layout with keyboard controls.
 
-The full conversation stays in browser storage. Only the latest 16 messages are sent to the model, with an 8,192-token context request. The app has no document index or Wikipedia access. Installing an embedding model alone does not provide reference material.
+The full conversation stays in browser storage on the web and SQLite on Mac. Only the latest 16 messages are sent to the model, with an 8,192-token context request. The app has no document index or Wikipedia access. Installing an embedding model alone does not provide reference material.
 
 ## 1. Desktop companion · first release
 
-- [ ] Reuse the web interface in a Tauri shell. Replace the Node server with a narrowly scoped local Ollama client. Start with macOS and keep the web version usable during migration.
-- [ ] Detect Ollama, offer to start it and guide installation when missing. Distinguish a stopped service from an empty model library. Keep cloud models out of offline sessions.
-- [ ] Store chats, drafts, settings and model history in a local SQLite database. Offer an explicit browser export and desktop import with a preview, duplicate detection and a verified message count. Leave browser data intact.
-- [ ] Package a signed, notarized DMG. Test keyboard navigation, VoiceOver, small windows and recovery after a forced quit.
+- [x] Reuse the web interface in a Tauri shell. Replace the Node server with a narrowly scoped local Ollama client. Start with macOS and keep the web version usable during migration.
+- [x] Detect Ollama, offer to start it and guide installation when missing. Distinguish a stopped service from an empty model library. Keep cloud models out of offline sessions.
+- [x] Store chats, drafts, settings and model history in a local SQLite database. Offer an explicit browser export and desktop import with a preview, duplicate detection and a verified message count. Leave browser data intact.
+- [x] Build an ad hoc signed Apple Silicon test image and verify recovery after a forced quit.
+- [ ] Sign with Developer ID and notarize the disk image for distribution.
+- [ ] Finish the VoiceOver and keyboard review on Mac, including small windows and the native import picker. Repeat the release test with Wi-Fi disconnected.
 
 **Release test** — On a Mac with Ollama and one local model, disconnect Wi-Fi, launch without Node.js, switch modes mid-chat, quit, reopen and export the same thread.
 
