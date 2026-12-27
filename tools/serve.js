@@ -1,3 +1,4 @@
+import { local } from './local.js'
 import { createServer } from 'node:http'
 import { readFile, readdir } from 'node:fs/promises'
 import { extname, join } from 'node:path'
@@ -34,6 +35,7 @@ const types = {
 
 export function makeServer(root = fileURLToPath(new URL('../public/', import.meta.url))) {
   return createServer(async (req, res) => {
+    if (req.url === '/models' || req.url === '/chat') return local(req, res)
     if (!['GET', 'HEAD'].includes(req.method))
       return res.writeHead(405, { Allow: 'GET, HEAD' }).end()
     try {

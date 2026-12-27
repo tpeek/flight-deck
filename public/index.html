@@ -3,21 +3,88 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Web Starter</title>
-    <meta name="description" content="A starting point for your next website." />
+    <title>Flight Deck</title>
+    <meta name="description" content="Explore and evaluate ideas offline with Ollama." />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
+    <aside id="rail">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+          <path fill="#91caff" d="M1 17 39 3 25 39 18 23 32 10 15 20Z" /></svg
+        >Flight Deck<button type="button" class="mobile" id="close" aria-label="Close sidebar">
+          ×
+        </button>
+      </div>
+      <button type="button" id="new"><span>＋</span> New conversation</button>
+      <input
+        type="search"
+        id="search"
+        placeholder="Search conversations"
+        aria-label="Search conversations"
+      />
+      <h2>History</h2>
+      <nav aria-label="Saved conversations"></nav>
+      <button type="button" id="settings">⚙　Settings</button>
+      <div id="status" role="status">Checking Ollama…</div>
+    </aside>
     <main>
-      <h1>Web Starter</h1>
-      <p>A starting point for your next website.</p>
-      <details>
-        <summary>Where do I start?</summary>
-        <p>
-          Edit <code>public/index.html</code> and <code>public/styles.css</code>, then refresh this
-          page.
-        </p>
-      </details>
+      <header>
+        <button type="button" id="menu" class="mobile" aria-label="Open sidebar">☰</button>
+        <select id="model" aria-label="Local model">
+          <option>Local model</option>
+        </select>
+        <button type="button" id="export" hidden>↓ Export</button
+        ><button type="button" id="delete" hidden>Delete</button>
+      </header>
+      <div id="workspace">
+        <section id="welcome">
+          <img src="./sky.svg" alt="" />
+          <h1>What’s on your mind?</h1>
+          <p>Choose a mode to start exploring your idea.</p>
+        </section>
+        <div id="thread"></div>
+        <div id="modes" role="group" aria-label="Thinking mode"></div>
+        <form id="compose">
+          <textarea
+            id="prompt"
+            aria-label="Message"
+            rows="3"
+            placeholder="Describe an idea or ask a question…"
+            required
+          ></textarea>
+          <div class="bar">
+            <button type="button" id="tune">☷　Creativity</button
+            ><small>Shift + Enter for a new line</small
+            ><button type="submit" id="send" aria-label="Send message">↑</button>
+          </div>
+        </form>
+        <div role="status" id="notice"></div>
+        <footer>Saved automatically in this browser</footer>
+      </div>
+      <noscript>Enable JavaScript to chat with local Ollama models.</noscript>
     </main>
+    <dialog>
+      <form method="dialog">
+        <h2>Settings</h2>
+        <label
+          >Creativity for <b id="current"></b> · <span id="value"></span
+          ><input type="range" min="0" max="1" step="0.1"
+        /></label>
+        <label
+          >Extra instructions<textarea
+            id="extra"
+            rows="5"
+            placeholder="For example, keep replies under 100 words."
+          ></textarea>
+        </label>
+        <p>
+          Only installed local models are listed. Start Ollama and refresh if a model is missing.
+        </p>
+        <button type="button" id="refresh">Refresh models</button>
+        <button type="submit">Done</button>
+      </form>
+    </dialog>
   </body>
 </html>

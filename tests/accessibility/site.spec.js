@@ -17,6 +17,9 @@ for (const path of pages) {
           .toBe(true)
       }
       await scan('initial')
+      await page.locator('#tune').click()
+      await scan('settings')
+      await page.keyboard.press('Escape')
       for (const item of await page.locator('details > summary:visible').all()) {
         await item.click()
         await scan('toggled')

@@ -1,22 +1,6 @@
-# Web Starter
+# Flight Deck
 
-A static website template with a native HTML example and no runtime dependencies.
-
-## Start a project
-
-Choose **Use this template** on [GitHub](https://github.com/tpeek/web-starter).
-Clone the new repository, use the Node version in .nvmrc, and run these commands in a clean checkout.
-
-```sh
-npm ci --ignore-scripts
-npm run init -- my-site "My Site" "An introduction to my site."
-git diff
-```
-
-The one-time initializer updates package metadata, the lockfile, page and README.
-It removes the example disclosure, its tests and the initializer itself.
-Commit the result in the new project. To work locally first, export the committed
-files with `git archive HEAD` into an empty directory and make an initial Git commit there.
+Explore and evaluate ideas offline with Ollama.
 
 ## Development
 
@@ -28,27 +12,6 @@ the preview and test ports independently with PORT and TEST_PORT.
 Edit public/ directly. The server supports nested directory indexes, scripts,
 styles, images, fonts, media and JSON. Use external scripts and styles under
 the [sample security policy](tools/headers.js).
-
-## Google Search Console for public sites
-
-Skip this for private projects and previews. Once the production URL is stable:
-
-1. Add a URL-prefix property in [Search Console](https://search.google.com/search-console/).
-   Include HTTPS and the full deployment path, such as `https://owner.github.io/project/`.
-2. Choose [HTML tag verification](https://support.google.com/webmasters/answer/9008080).
-   Copy the tag Google provides for this property into the `<head>` of `public/index.html`.
-   Deploy, confirm the tag appears in the live page source, then click **Verify**.
-   Keep it in place. Never copy a tag from a different project.
-3. Create `public/sitemap.xml` with [absolute canonical URLs](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
-   for public pages. Deploy it and confirm the production URL returns HTTP 200 and XML.
-   In **Sitemaps**, enter `sitemap.xml` after the displayed prefix and submit once.
-4. Check [the report](https://support.google.com/webmasters/answer/7451001) for **Success**,
-   the last read date and discovered pages. If Google reports **Couldn't fetch**, run
-   **URL Inspection → Test live URL** on the full sitemap URL and check crawl access
-   and page fetch. Inspect individual page URLs separately to confirm indexing.
-
-Update the sitemap when public URLs change. Record the production property and sitemap
-in this README so maintainers can find them.
 
 ## Verification
 
@@ -76,3 +39,7 @@ Node coverage appears in the Actions summary.
 
 See the [accessibility plan](ACCESSIBILITY-PLAN.md), [security settings](SECURITY.md)
 and [roadmap](ROADMAP.md).
+
+## Using Flight Deck
+
+Double-click Launch Flight Deck.command on macOS or start Ollama and run npm run dev. Keep the terminal open. Use the same browser profile and address on each visit. Use one tab at a time. Clearing site data removes history. Export important threads as Markdown. Settings apply to future messages. The most recent 16 messages are sent with an 8192-token context request. Long inputs may be truncated by Ollama. Models cannot verify facts online.
