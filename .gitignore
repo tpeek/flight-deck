@@ -5,3 +5,11 @@ playwright-report/
 .env*
 coverage/
 .visual/
+
+# Local reference archives, databases and indexes
+*.zim
+*.zim??
+*.sqlite*
+*.db
+*.gguf
+/local-library/

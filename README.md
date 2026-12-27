@@ -2,6 +2,12 @@
 
 Explore and evaluate ideas offline with Ollama.
 
+Flight Deck currently runs as a local web app. Use Brainstorm, Critical evaluation and Feasibility with installed Ollama models. Conversations stay in the browser profile. Export important threads before clearing site data.
+
+[Start the web app](START-HERE.txt) · [Desktop and offline library roadmap](ROADMAP.md)
+
+The macOS desktop companion and offline Wikipedia search are planned. No models, personal chats or reference archives are bundled.
+
 ## Development
 
 Use Node 22.22.2 (or a version matching the engines field in package.json). Install with `npm ci --ignore-scripts`, then run
