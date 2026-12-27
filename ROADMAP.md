@@ -45,7 +45,7 @@ The full conversation stays in browser storage. Only the latest 16 messages are 
 - [ ] Recommend models based on available memory, storage, context budget and measured speed. Show download size and ask before installing. Support cancellation and recovery.
 - [ ] Add repeatable local benchmarks for cold start, time to first text, generation speed and answer quality. Record model version, reasoning settings, hardware and prompt. Include ambiguous questions and examples with known answers.
 - [ ] Add encrypted backup and restore, portable settings and optional Ollama Modelfile exports.
-- [ ] Evaluate Windows and Linux packages after the macOS workflow is reliable. Decide on licensing before inviting redistribution.
+- [ ] Evaluate Windows and Linux packages after the macOS workflow is reliable. Include the MIT license with distributed copies.
 
 ## Decisions to keep visible
 
