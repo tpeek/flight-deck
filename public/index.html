@@ -34,9 +34,11 @@
         <select id="model" aria-label="Local model">
           <option value="">Local model</option>
         </select>
-        <button type="button" id="export" hidden>↓ Export</button
-        ><button type="button" id="delete" hidden>Delete</button>
-        <button type="button" id="new"><span>＋</span> New conversation</button>
+        <div class="actions">
+          <button type="button" id="export" hidden>↓ Export</button
+          ><button type="button" id="delete" hidden>Delete</button>
+          <button type="button" id="new"><span aria-hidden="true">＋</span> New</button>
+        </div>
       </header>
       <div id="workspace">
         <section id="welcome">
